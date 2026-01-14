@@ -71,29 +71,40 @@ int main() {
             std::string method, url, version;
             ss >> method >> url >> version;
 
-            if (url == "/") {
-                url = "/index.html";
-            }
-
-            std::string file_path = url.substr(1);
-            std::string content = load_file(file_path);
             std::string response;
 
-            if (!content.empty()) {
-                std::cout << "200 OK: " << file_path << std::endl;
-                response = "HTTP/1.1 200 OK\r\n";
-                response += "Content-Type: text/html\r\n";
-                response += "Content-Length: " + std::to_string(content.size()) + "\r\n";
-                response += "\r\n";
-                response += content;
+            if (method == "GET") {
+                if (url == "/") {
+                    url = "/index.html";
+                }
+
+                std::string file_path = url.substr(1);
+                std::string content = load_file(file_path);
+
+                if (!content.empty()) {
+                    std::cout << "200 OK: " << file_path << std::endl;
+                    response = "HTTP/1.1 200 OK\r\n";
+                    response += "Content-Type: text/html\r\n";
+                    response += "Content-Length: " + std::to_string(content.size()) + "\r\n";
+                    response += "\r\n";
+                    response += content;
+                } else {
+                    std::cout << "404 Not Found: " << file_path << std::endl;
+                    std::string not_found_msg = "File Not Found";
+                    response = "HTTP/1.1 404 Not Found\r\n";
+                    response += "Content-Type: text/plain\r\n";
+                    response += "Content-Length: " + std::to_string(not_found_msg.size()) + "\r\n";
+                    response += "\r\n";
+                    response += not_found_msg;
+                }
             } else {
-                std::cout << "404 Not Found: " << file_path << std::endl;
-                std::string not_found_body = "<html><body><h1>404 Not Found</h1></body></html>";
-                response = "HTTP/1.1 404 Not Found\r\n";
-                response += "Content-Type: text/html\r\n";
-                response += "Content-Length: " + std::to_string(not_found_body.size()) + "\r\n";
+                std::cout << "405 Method Not Allowed: " << method << std::endl;
+                std::string body = "Method Not Allowed";
+                response = "HTTP/1.1 405 Method Not Allowed\r\n";
+                response += "Content-Type: text/plain\r\n";
+                response += "Content-Length: " + std::to_string(body.size()) + "\r\n";
                 response += "\r\n";
-                response += not_found_body;
+                response += body;
             }
 
             send(client_socket, response.c_str(), response.size(), 0);
